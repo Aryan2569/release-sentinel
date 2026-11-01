@@ -74,8 +74,7 @@ def create_png_chart(quarter_data: dict[str, Any], out_path: Path) -> None:
 
     quarters = sorted(quarter_data.keys())
 
-    plt.figure(figsize=(10, 5.5), dpi=150, facecolor="#ffffff")
-    ax = plt.subplot(1, 1, 1)
+    fig, ax = plt.subplots(figsize=(10, 6.0), dpi=150, facecolor="#ffffff")
     ax.set_facecolor("#ffffff")
 
     c_hook = "#d9534f"    # Crimson / Red
@@ -126,8 +125,9 @@ def create_png_chart(quarter_data: dict[str, Any], out_path: Path) -> None:
         labelpad=10,
     )
 
+    xtick_labels = [f"{q}\n(n={quarter_data[q]['total']})" for q in quarters]
     ax.set_xticks(list(x_indices))
-    ax.set_xticklabels(quarters, fontsize=9.5, color="#374151")
+    ax.set_xticklabels(xtick_labels, fontsize=9.0, color="#374151")
     ax.set_ylim(-3, 106)
     ax.set_yticks([0, 20, 40, 60, 80, 100])
     ax.set_yticklabels(["0%", "20%", "40%", "60%", "80%", "100%"], fontsize=9.5, color="#374151")
@@ -140,8 +140,9 @@ def create_png_chart(quarter_data: dict[str, Any], out_path: Path) -> None:
         spine.set_linewidth(1.0)
 
     legend = ax.legend(
-        loc="center left",
-        bbox_to_anchor=(0.14, 0.52),
+        loc="upper center",
+        bbox_to_anchor=(0.5, -0.20),
+        ncol=2,
         frameon=True,
         facecolor="#ffffff",
         edgecolor="#d1d5db",
@@ -150,8 +151,7 @@ def create_png_chart(quarter_data: dict[str, Any], out_path: Path) -> None:
     for text in legend.get_texts():
         text.set_color("#1f2937")
 
-    plt.tight_layout()
-    plt.savefig(out_path, facecolor="#ffffff", edgecolor="none", transparent=False)
+    plt.savefig(out_path, facecolor="#ffffff", edgecolor="none", transparent=False, bbox_inches="tight")
     plt.close()
     print(f"Generated chart {out_path}")
 
