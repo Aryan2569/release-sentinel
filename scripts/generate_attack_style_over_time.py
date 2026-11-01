@@ -12,9 +12,7 @@ Outputs:
 from __future__ import annotations
 
 import json
-import struct
 import sys
-import zlib
 from collections import defaultdict
 from pathlib import Path
 from typing import Any
@@ -67,121 +65,94 @@ def build_attack_style_data() -> tuple[dict[str, Any], dict[str, Any], dict[str,
 
 
 def create_png_chart(quarter_data: dict[str, Any], out_path: Path) -> None:
-    """Generate a clean 800x450 PNG chart of attack styles across quarters."""
-    width = 800
-    height = 450
-    # RGB background white
-    pixels = bytearray([255, 255, 255, 255] * (width * height))
+    """Generate a high-contrast 150 DPI PNG chart of attack styles across quarters."""
+    try:
+        import matplotlib.pyplot as plt
+    except ImportError:
+        print("matplotlib not installed; skipping chart generation")
+        return
 
-    def set_pixel(x: int, y: int, r: int, g: int, b: int, a: int = 255) -> None:
-        if 0 <= x < width and 0 <= y < height:
-            idx = (y * width + x) * 4
-            pixels[idx] = r
-            pixels[idx + 1] = g
-            pixels[idx + 2] = b
-            pixels[idx + 3] = a
-
-    def draw_line(x0: int, y0: int, x1: int, y1: int, r: int, g: int, b: int) -> None:
-        dx = abs(x1 - x0)
-        dy = abs(y1 - y0)
-        sx = 1 if x0 < x1 else -1
-        sy = 1 if y0 < y1 else -1
-        err = dx - dy
-        while True:
-            set_pixel(x0, y0, r, g, b)
-            if x0 == x1 and y0 == y1:
-                break
-            e2 = 2 * err
-            if e2 > -dy:
-                err -= dy
-                x0 += sx
-            if e2 < dx:
-                err += dx
-                y0 += sy
-
-    def draw_rect(x0: int, y0: int, x1: int, y1: int, r: int, g: int, b: int) -> None:
-        for y in range(max(0, y0), min(height, y1 + 1)):
-            for x in range(max(0, x0), min(width, x1 + 1)):
-                set_pixel(x, y, r, g, b)
-
-    # Plot margins
-    pad_left = 70
-    pad_right = 40
-    pad_top = 50
-    pad_bottom = 70
-    plot_w = width - pad_left - pad_right
-    plot_h = height - pad_top - pad_bottom
-
-    # Axes
-    draw_line(pad_left, pad_top + plot_h, pad_left + plot_w, pad_top + plot_h, 150, 150, 150)
-    draw_line(pad_left, pad_top, pad_left, pad_top + plot_h, 150, 150, 150)
-
-    # Gridlines (0%, 25%, 50%, 75%, 100%)
-    for pct in [0.0, 0.25, 0.50, 0.75, 1.0]:
-        y = int(pad_top + plot_h * (1.0 - pct))
-        for x in range(pad_left, pad_left + plot_w, 6):
-            set_pixel(x, y, 220, 220, 220)
-
-    # Categories to plot
     quarters = sorted(quarter_data.keys())
-    n_q = len(quarters)
 
-    # Colors
-    c_hook = (217, 83, 79)    # Red - Lifecycle hook
-    c_code = (91, 192, 222)   # Blue - Changes code
-    c_dep = (240, 173, 78)    # Orange - Adds runtime dep
-    c_hollow = (92, 184, 92)  # Green - Hollow release
+    plt.figure(figsize=(10, 5.5), dpi=150, facecolor="#ffffff")
+    ax = plt.subplot(1, 1, 1)
+    ax.set_facecolor("#ffffff")
 
-    # Series lines
-    for series_key, color in [
-        ("adds_hook", c_hook),
-        ("changes_code", c_code),
-        ("adds_dep", c_dep),
-        ("hollow", c_hollow),
-    ]:
-        pts = []
-        for i, q in enumerate(quarters):
-            d = quarter_data[q]
-            rate = d[series_key] / d["total"] if d["total"] > 0 else 0.0
-            x = int(pad_left + (i + 0.5) * (plot_w / n_q))
-            y = int(pad_top + plot_h * (1.0 - rate))
-            pts.append((x, y))
+    c_hook = "#d9534f"    # Crimson / Red
+    c_code = "#1f77b4"    # Dark Blue
+    c_dep = "#d97706"     # Amber / Orange
+    c_hollow = "#2e7d32"  # Forest Green
 
-        for j in range(len(pts) - 1):
-            x0, y0 = pts[j]
-            x1, y1 = pts[j + 1]
-            draw_line(x0, y0, x1, y1, *color)
-            draw_line(x0, y0 + 1, x1, y1 + 1, *color)
-            draw_rect(x0 - 3, y0 - 3, x0 + 3, y0 + 3, *color)
-        draw_rect(pts[-1][0] - 3, pts[-1][1] - 3, pts[-1][0] + 3, pts[-1][1] + 3, *color)
-
-    # Legend
-    legend_items = [
-        ("Lifecycle Hook", c_hook),
-        ("Code Changed", c_code),
-        ("Runtime Dep Added", c_dep),
-        ("Hollow Release", c_hollow),
+    series_info = [
+        ("changes_code", "Code Changed (Runtime Payload)", c_code, "o", "-"),
+        ("adds_hook", "Lifecycle Hook (install / preinstall)", c_hook, "s", "-"),
+        ("adds_dep", "Runtime Dep Added", c_dep, "^", "-"),
+        ("hollow", "Hollow Release (Zero Code)", c_hollow, "D", "-"),
     ]
-    lx = pad_left + 20
-    ly = 20
-    for _label, col in legend_items:
-        draw_rect(lx, ly, lx + 12, ly + 12, *col)
-        lx += 170
 
-    # Write PNG
-    raw = bytearray()
-    for y in range(height):
-        raw.append(0)
-        raw.extend(pixels[y * width * 4 : (y + 1) * width * 4])
+    x_indices = range(len(quarters))
 
-    compressed = zlib.compress(bytes(raw), 9)
-    ihdr = struct.pack(">IIBBBBB", width, height, 8, 6, 0, 0, 0)
-    ihdr_chunk = struct.pack(">I", len(ihdr)) + b"IHDR" + ihdr + struct.pack(">I", zlib.crc32(b"IHDR" + ihdr))
-    idat_chunk = struct.pack(">I", len(compressed)) + b"IDAT" + compressed + struct.pack(">I", zlib.crc32(b"IDAT" + compressed))
-    iend_chunk = struct.pack(">I", 0) + b"IEND" + struct.pack(">I", zlib.crc32(b"IEND"))
+    for key, label, color, marker, ls in series_info:
+        y_vals = [
+            (quarter_data[q][key] / quarter_data[q]["total"] * 100)
+            if quarter_data[q]["total"] > 0
+            else 0.0
+            for q in quarters
+        ]
+        ax.plot(
+            x_indices,
+            y_vals,
+            label=label,
+            color=color,
+            marker=marker,
+            markersize=7,
+            linewidth=2.2,
+            linestyle=ls,
+        )
 
-    png_bytes = b"\x89PNG\r\n\x1a\n" + ihdr_chunk + idat_chunk + iend_chunk
-    out_path.write_bytes(png_bytes)
+    ax.set_title(
+        "Evolution of npm Supply Chain Attack Vectors Over Time",
+        fontsize=13,
+        fontweight="bold",
+        color="#111827",
+        pad=14,
+    )
+    ax.set_xlabel("Discovery Period", fontsize=11, fontweight="bold", color="#1f2937", labelpad=10)
+    ax.set_ylabel(
+        "Percent of Malicious Pairs (%)",
+        fontsize=11,
+        fontweight="bold",
+        color="#1f2937",
+        labelpad=10,
+    )
+
+    ax.set_xticks(list(x_indices))
+    ax.set_xticklabels(quarters, fontsize=9.5, color="#374151")
+    ax.set_ylim(-3, 106)
+    ax.set_yticks([0, 20, 40, 60, 80, 100])
+    ax.set_yticklabels(["0%", "20%", "40%", "60%", "80%", "100%"], fontsize=9.5, color="#374151")
+
+    ax.grid(True, linestyle="--", linewidth=0.8, color="#e5e7eb", alpha=0.9)
+    ax.set_axisbelow(True)
+
+    for spine in ax.spines.values():
+        spine.set_color("#9ca3af")
+        spine.set_linewidth(1.0)
+
+    legend = ax.legend(
+        loc="center left",
+        bbox_to_anchor=(0.14, 0.52),
+        frameon=True,
+        facecolor="#ffffff",
+        edgecolor="#d1d5db",
+        fontsize=9.5,
+    )
+    for text in legend.get_texts():
+        text.set_color("#1f2937")
+
+    plt.tight_layout()
+    plt.savefig(out_path, facecolor="#ffffff", edgecolor="none", transparent=False)
+    plt.close()
     print(f"Generated chart {out_path}")
 
 

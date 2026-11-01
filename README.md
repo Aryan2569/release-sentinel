@@ -272,7 +272,7 @@ Under `comment-on: notable` (Variant B), noisy PR comments are reduced from 126 
 
 ![Attack Style Over Time](docs/attack_style_over_time.png)
 
-*Figure 1: Evolution of npm supply chain attack vectors across discovery dates from late 2024 to October 2026 (based on METRICS.json and docs/attack_style_over_time.md). Attacks have progressively shifted away from standalone install scripts toward runtime dependency additions: malicious pairs adding a runtime dependency account for 1.2% in DEV, 1.1% in VAL, 17.1% in TEST-A, and 94.9% in TEST-B.*
+*Figure 1: Evolution of npm supply chain attack vectors across discovery dates from late 2024 to October 2026 (based on METRICS.json and docs/attack_style_over_time.md), tracking four structural attack series: Code Changed (Runtime Payload), Lifecycle Hook (install / preinstall), Runtime Dep Added, and Hollow Release (Zero Code). Attacks have progressively shifted away from standalone install scripts toward runtime dependency additions: malicious pairs adding a runtime dependency account for 1.2% in DEV, 1.1% in VAL, 17.1% in TEST-A, and 94.9% in TEST-B.*
 
 ---
 
