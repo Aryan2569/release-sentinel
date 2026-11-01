@@ -111,17 +111,17 @@ Rules could only be engineered and tuned using DEV and VAL. TEST was locked and 
 **Answer**:
 When analyzing the TEST cohort ($\ge 2026-05-01$), a severe temporal anomaly occurred: **117 distinct clusters were discovered on a single calendar day (2026-06-17)**. 
 Because of this concentration, no calendar date cutoff could divide the 196 TEST clusters with at least 80 clusters on both sides.
-The cohort was partitioned chronologically by discovery date and deterministically by cluster rank into:
-- **TEST-A (299 pairs, 49 campaigns)**: Unlocked in Stage 5c as "VAL2" for error analysis and policy calibration.
-- **TEST-B (99 pairs, 3 campaigns)**: Kept strictly locked and held-out for the final verification run of v1.1.
+The cohort was partitioned chronologically by discovery date (initially into 299/99 pairs in Stage 5c, then standardized in Stage 5g to a pure calendar cutoff of `< 2026-06-17` vs `>= 2026-06-17`):
+- **TEST-A (274 pairs, 70 campaigns)**: Earlier half of TEST (May 2026 to June 16, 2026), unlocked for error analysis and policy calibration.
+- **TEST-B (124 pairs, 5 campaigns)**: Held-out prospective split (June 17, 2026 onward) for evaluation.
 
 ---
 
 ### Q12: What was the "Late-2026 Shift" uncovered in TEST-B?
 **Answer**:
-In TEST-B, cluster BLOCK recall dropped sharply to 3.09%. A detector-independent archive audit revealed this was not detector degradation, but an abrupt paradigm shift in attacker technique:
+In TEST-B, cluster BLOCK recall dropped sharply. A detector-independent archive audit revealed this was not detector degradation, but an abrupt paradigm shift in attacker technique:
 - In DEV and VAL, **$>90\%$ of attacks modified JavaScript code** or added install lifecycle hooks (`preinstall`, `curl ... | sh`).
-- In TEST-B, **$89.9\%$ of attacks were metadata-only (zero modified JS code)** and **$94.9\%$ injected a direct runtime dependency** (such as `easy-day-js`).
+- In TEST-B, **$90.3\%$ of attacks were metadata-only (112/124 zero modified JS code)** and **$96.0\%$ injected a direct runtime dependency (119/124)** (such as `easy-day-js`) under the canonical pure-date split ($89.9\%$ and $94.9\%$ under earlier exploratory partitions with $n=99$).
 Attackers completely stopped touching source files and moved the payload into transitive dependencies.
 
 ---
@@ -188,7 +188,7 @@ In Stage 5c, programmatically verified lift tables were established. Signals wit
 
 ### Q19: Why must v1.2's evaluation on TEST-B be explicitly labelled "post-hoc, not held out"?
 **Answer**:
-Scientific integrity is paramount. In Stage 5c, TEST-B was used for the single final verification run of v1.1. After that run, the distribution of TEST-B was observed (revealing the 94.9% hollow dependency injection pattern).
+Scientific integrity is paramount. In Stage 5c, TEST-B was used for the single final verification run of v1.1. After that run, the distribution of TEST-B was observed (revealing the hollow dependency injection pattern: 96.0% on canonical split / 94.9% on earlier exploratory splits).
 Because the rules for v1.2 (`hollow_dependency_injection` and `lookalike_dependency_name`) were designed *after* seeing the TEST-B distribution, TEST-B was no longer a blind, unobserved test set for v1.2.
 Labelling v1.2's numbers on TEST-B as "post-hoc, not held out" prevents p-hacking and maintains scientific honesty.
 

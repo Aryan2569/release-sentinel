@@ -12,8 +12,8 @@ This document analyzes the historical structural evolution of npm supply chain a
 | :--- | :---: | :---: | :---: | :---: | :---: |
 | **DEV** | 857 | 10 (1.17%) | 0 (0.00%) | 793 (92.53%) | 852 (99.42%) |
 | **VAL** | 94 | 1 (1.06%) | 1 (1.06%) | 91 (96.81%) | 92 (97.87%) |
-| **TEST-A** | 299 | 51 (17.06%) | 23 (7.69%) | 163 (54.52%) | 270 (90.30%) |
-| **TEST-B** | 99 | 94 (94.95%) | 89 (89.90%) | 1 (1.01%) | 10 (10.10%) |
+| **TEST-A** | 274 | 26 (9.49%) | 0 (0.00%) | 163 (59.49%) | 268 (97.81%) |
+| **TEST-B** | 124 | 119 (95.97%) | 112 (90.32%) | 1 (0.81%) | 12 (9.68%) |
 
 ---
 
@@ -48,5 +48,5 @@ How added direct dependencies resolve on the public npm registry today:
 
 ## 4. Key Security Insights
 
-1. **Tactical Regime Shift in 2026-Q3 / Q4**: Prior to 2026, over 90% of attacks executed inline lifecycle scripts or modified JavaScript runtime files directly. In TEST-B (late 2026), 94.95% of attacks completely abandoned code modifications, publishing entirely **hollow metadata releases** that deliver payloads via external dependencies.
+1. **Tactical Regime Shift in 2026-Q2+**: Prior to 2026, over 90% of attacks executed inline lifecycle scripts or modified JavaScript runtime files directly. In TEST-B (late 2026, n=124), 95.97% of attacks (119/124) added direct runtime dependencies and 90.32% (112/124) completely abandoned code modifications, publishing entirely **hollow metadata releases** that deliver payloads via external dependencies.
 2. **Delisting Lag**: 100% of dependencies added in TEST-B were delisted by npm security teams (replaced by security placeholders), leaving zero inspectable malicious JavaScript in retroactive audits. Time-aware gate detection at the point of release is strictly necessary before delisting occurs.

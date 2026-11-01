@@ -364,6 +364,11 @@ def verify_doc_consistency(metrics: dict[str, Any]) -> None:
     # Verify attack style documentation and dependency additions (Part 6)
     assert Path("docs/attack_style_over_time.md").exists()
     assert Path("docs/attack_style_over_time.png").exists()
+    attack_md = Path("docs/attack_style_over_time.md").read_text(encoding="utf-8")
+    assert "| **DEV** | 857 | 10 (1.17%)" in attack_md
+    assert "| **VAL** | 94 | 1 (1.06%)" in attack_md
+    assert "| **TEST-A** | 274 | 26 (9.49%)" in attack_md
+    assert "| **TEST-B** | 124 | 119 (95.97%) | 112 (90.32%)" in attack_md
     deps = metrics.get("dependency_additions", {})
     assert deps.get("DEV", {}).get("pairs_adding_dependency") == 17
     assert deps.get("VAL", {}).get("pairs_adding_dependency") == 1

@@ -247,7 +247,7 @@ def write_markdown_report(split_data: dict[str, Any], quarter_data: dict[str, An
         "",
         "## 4. Key Security Insights",
         "",
-        "1. **Tactical Regime Shift in 2026-Q3 / Q4**: Prior to 2026, over 90% of attacks executed inline lifecycle scripts or modified JavaScript runtime files directly. In TEST-B (late 2026), 94.95% of attacks completely abandoned code modifications, publishing entirely **hollow metadata releases** that deliver payloads via external dependencies.",
+        "1. **Tactical Regime Shift in 2026-Q2+**: Prior to 2026, over 90% of attacks executed inline lifecycle scripts or modified JavaScript runtime files directly. In TEST-B (late 2026, n=124), 95.97% of attacks (119/124) added direct runtime dependencies and 90.32% (112/124) completely abandoned code modifications, publishing entirely **hollow metadata releases** that deliver payloads via external dependencies.",
         "2. **Delisting Lag**: 100% of dependencies added in TEST-B were delisted by npm security teams (replaced by security placeholders), leaving zero inspectable malicious JavaScript in retroactive audits. Time-aware gate detection at the point of release is strictly necessary before delisting occurs.",
     ])
 
